@@ -16,7 +16,7 @@ setup(
     zip_safe=True,
     maintainer='Mohammad Runiassy',
     maintainer_email='mhruniassy@yahoo.com',
-    description='OB-3K voice: says text out loud.',
+    description='OB-3K voice: says text out loud and hears what people say.',
     license='Apache-2.0',
     extras_require={
         'test': [
@@ -25,7 +25,8 @@ setup(
     },
     entry_points={
         'console_scripts': [
-            'speak_node = sina_voice.speak_node:main'
+            'speak_node = sina_voice.speak_node:main',
+            'listen_node = sina_voice.listen_node:main',
         ],
     },
 )

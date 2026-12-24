@@ -3,5 +3,8 @@ FROM ${BASE_IMAGE}
 
 ARG DEBIAN_FRONTEND=noninteractive
 
-# Sound tools: aplay and arecord, which Obi uses to speak and listen
-RUN apt-get update && apt-get install -y alsa-utils && rm -rf /var/lib/apt/lists/*
+# Sound tools (aplay, arecord) and pip, Python's package installer
+RUN apt-get update && apt-get install -y alsa-utils python3-pip && rm -rf /var/lib/apt/lists/*
+
+# Speech recognition library, used by the listen node
+RUN python3 -m pip install --break-system-packages sherpa-onnx==2.0.4

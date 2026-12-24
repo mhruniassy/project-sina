@@ -3,12 +3,14 @@
 <package format="3">
   <name>sina_voice</name>
   <version>0.0.0</version>
-  <description>OB-3K voice: says text out loud.</description>
+  <description>OB-3K voice: says text out loud and hears what people say.</description>
   <maintainer email="mhruniassy@yahoo.com">Mohammad Runiassy</maintainer>
   <license>Apache-2.0</license>
 
   <depend>rclpy</depend>
   <depend>std_msgs</depend>
+
+  <exec_depend>python3-numpy</exec_depend>
 
   <test_depend>ament_copyright</test_depend>
   <test_depend>ament_flake8</test_depend>
