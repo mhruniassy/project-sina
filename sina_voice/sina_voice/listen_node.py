@@ -1,19 +1,22 @@
-"""Publish on /sina/heard what people say near Obi."""
+"""Publish on /sina/heard what people say to Obi."""
 import subprocess
 import threading
+import time
 
 import rclpy
 from rclpy.node import Node
 from sina_voice.listening import CHUNK_BYTES, record_command, to_samples
 from sina_voice.speech import clean_text
 from sina_voice.speech_to_text import load_recognizer, load_voice_detector, to_text
+from sina_voice.wake import command_after_wake
 from std_msgs.msg import Bool, String
 
 MODELS = '/workspaces/isaac_ros-dev/tools/stt-models'
+AWAKE_S = 8.0  # after a bare "Hey Obi", how long Obi waits for the question
 
 
 class ListenNode(Node):
-    """Turn each sentence the mic picks up into text on /sina/heard."""
+    """Publish what people say after the wake phrase 'Hey Obi'."""
 
     def __init__(self):
         super().__init__('listen_node')
@@ -21,12 +24,17 @@ class ListenNode(Node):
         self.declare_parameter('model_dir', MODELS + '/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8')
         self.declare_parameter('voice_detector', MODELS + '/silero_vad.onnx')
         self.declare_parameter('quiet_s', 0.6)
+        self.declare_parameter('longest_s', 10.0)
         self.declare_parameter('threads', 4)
+        self.declare_parameter('show_ignored', False)
         self.detector = load_voice_detector(
-            self.get_parameter('voice_detector').value, self.get_parameter('quiet_s').value)
+            self.get_parameter('voice_detector').value,
+            self.get_parameter('quiet_s').value,
+            self.get_parameter('longest_s').value)
         self.recognizer = load_recognizer(
             self.get_parameter('model_dir').value, self.get_parameter('threads').value)
         self.obi_is_speaking = False
+        self.awake_until = 0.0
         self.heard = self.create_publisher(String, '/sina/heard', 10)
         self.create_subscription(Bool, '/sina/speaking', self.note_speaking, 10)
         self.mic = subprocess.Popen(
@@ -53,8 +61,23 @@ class ListenNode(Node):
                 text = clean_text(to_text(self.recognizer, self.detector.front.samples))
                 self.detector.pop()
                 if text:
-                    self.get_logger().info(f'Heard: {text}')
-                    self.heard.publish(String(data=text))
+                    self.handle_sentence(text)
+
+    def handle_sentence(self, text):
+        """Publish the sentence if it was said to Obi; otherwise ignore it."""
+        command = command_after_wake(text)
+        if command is None and time.monotonic() < self.awake_until:
+            command = text
+        if command is None:
+            if self.get_parameter('show_ignored').value:
+                self.get_logger().info(f'Ignored: {text}')
+        elif command == '':
+            self.awake_until = time.monotonic() + AWAKE_S
+            self.get_logger().info('Wake phrase heard. Waiting for the question.')
+        else:
+            self.awake_until = 0.0
+            self.get_logger().info(f'Heard: {command}')
+            self.heard.publish(String(data=command))
 
 
 def main(args=None):

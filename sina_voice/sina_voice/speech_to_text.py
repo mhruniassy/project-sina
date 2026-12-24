@@ -5,11 +5,12 @@ import sherpa_onnx
 from sina_voice.listening import SAMPLE_RATE
 
 
-def load_voice_detector(model: str, quiet_s: float):
+def load_voice_detector(model: str, quiet_s: float, longest_s: float):
     """Return a detector that cuts the mic sound into separate sentences."""
     config = sherpa_onnx.VadModelConfig()
     config.silero_vad.model = model
     config.silero_vad.min_silence_duration = quiet_s
+    config.silero_vad.max_speech_duration = longest_s
     config.sample_rate = SAMPLE_RATE
     return sherpa_onnx.VoiceActivityDetector(config, buffer_size_in_seconds=30)
 

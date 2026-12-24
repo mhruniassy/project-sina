@@ -5,13 +5,13 @@ Obi's voice and ears.
 | Node | What it does |
 |---|---|
 | `speak_node` | Says out loud any text it receives. |
-| `listen_node` | Listens to the microphone and publishes what people say, as text. |
+| `listen_node` | Listens to the microphone and publishes what people say to Obi, as text. |
 
 | Topic | Type | Meaning |
 |---|---|---|
 | `/sina/say` | `std_msgs/String` | Text for Obi to say. Messages are spoken one at a time, in order. |
 | `/sina/speaking` | `std_msgs/Bool` | `true` while Obi is talking. The listen node ignores the mic during that time, so Obi does not hear himself. |
-| `/sina/heard` | `std_msgs/String` | One message for each sentence the mic picks up. |
+| `/sina/heard` | `std_msgs/String` | One message for each sentence said to Obi, without the wake phrase. Everything else is ignored. |
 
 ## How it works
 
@@ -25,6 +25,13 @@ Obi's voice and ears.
 1. Runs **arecord**, which streams sound from the mic.
 2. Uses a voice detector (Silero VAD) to find where each sentence starts and ends.
 3. Turns each sentence into text with the Parakeet speech model.
+4. Keeps the sentence only if it starts with the wake phrase "Hey Obi" (also "Hello Obi",
+   "Hi Obi", "Okay Obi"). After a bare "Hey Obi", the next sentence within 8 seconds is
+   kept too.
+
+The speech model does not know the name "Obi" and writes it in many ways ("Hey O B",
+"A or B", ...). `wake.py` holds the pattern that accepts them; its tests use the
+spellings seen with real voices. Add new ones there when someone's voice is missed.
 
 Everything runs on the Jetson, with no internet.
 
@@ -59,7 +66,7 @@ ros2 run sina_voice speak_node
 ros2 topic pub --once /sina/say std_msgs/msg/String "{data: 'Hello, I am Obi.'}"
 ros2 param set /speak_node volume 0.3
 
-ros2 run sina_voice listen_node
+ros2 run sina_voice listen_node --ros-args -p show_ignored:=true
 ros2 topic echo /sina/heard
 ```
 
@@ -74,6 +81,8 @@ ros2 topic echo /sina/heard
 | speak | `voice_dir` | `/workspaces/isaac_ros-dev/tools/voices` |
 | listen | `mic` | `plughw:CARD=U0x46d0x81b,DEV=0` (the webcam, until the mic ring arrives) |
 | listen | `quiet_s` | `0.6` (seconds of silence that end a sentence) |
+| listen | `longest_s` | `10.0` (longest sentence, in seconds, before it is cut) |
+| listen | `show_ignored` | `false` (set to `true` to also log sentences not said to Obi, for testing) |
 | listen | `threads` | `4` (processor cores the speech model may use) |
 | listen | `model_dir` | `/workspaces/isaac_ros-dev/tools/stt-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8` |
 | listen | `voice_detector` | `/workspaces/isaac_ros-dev/tools/stt-models/silero_vad.onnx` |
