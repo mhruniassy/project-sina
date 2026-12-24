@@ -20,15 +20,16 @@ def test_fix_pronunciation_leaves_other_words_alone():
 
 
 def test_piper_command_writes_the_text_to_the_wav_file():
-    command = piper_command('/venv/python', '/voices', 'en_US-hfc_male-medium', '/tmp/a.wav', 'Hi')
+    command = piper_command(
+        '/venv/python', '/voices', 'en_US-hfc_male-medium', 0.5, '/tmp/a.wav', 'Hi')
     assert command == [
-        '/venv/python', '-m', 'piper', '--data-dir', '/voices',
-        '-m', 'en_US-hfc_male-medium', '-f', '/tmp/a.wav', '--', 'Hi',
+        '/venv/python', '-m', 'piper', '--data-dir', '/voices', '-m', 'en_US-hfc_male-medium',
+        '--volume', '0.5', '-f', '/tmp/a.wav', '--', 'Hi',
     ]
 
 
 def test_piper_command_keeps_text_that_starts_with_a_dash():
-    command = piper_command('python', '/voices', 'voice', '/tmp/a.wav', '-5 degrees outside')
+    command = piper_command('python', '/voices', 'voice', 1.0, '/tmp/a.wav', '-5 degrees outside')
     assert command[-2:] == ['--', '-5 degrees outside']
 
 

@@ -19,6 +19,7 @@ class SpeakNode(Node):
         self.declare_parameter('voice_dir', TOOLS + '/voices')
         self.declare_parameter('voice', 'en_US-hfc_male-medium')
         self.declare_parameter('speaker', 'plughw:CARD=HDA,DEV=3')
+        self.declare_parameter('volume', 0.5)
         self.piper_python = self.get_parameter('piper_python').value
         self.voice_dir = self.get_parameter('voice_dir').value
         self.voice = self.get_parameter('voice').value
@@ -33,7 +34,9 @@ class SpeakNode(Node):
             return
         self.get_logger().info(f'Saying: {text}')
         spoken = fix_pronunciation(text)
-        make_wav = piper_command(self.piper_python, self.voice_dir, self.voice, WAV_PATH, spoken)
+        volume = self.get_parameter('volume').value
+        make_wav = piper_command(
+            self.piper_python, self.voice_dir, self.voice, volume, WAV_PATH, spoken)
         self.speaking.publish(Bool(data=True))
         try:
             subprocess.run(make_wav, check=True)

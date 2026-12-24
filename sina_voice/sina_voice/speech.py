@@ -18,11 +18,13 @@ def fix_pronunciation(text: str) -> str:
     return text
 
 
-def piper_command(python: str, voice_dir: str, voice: str, wav_path: str, text: str) -> list[str]:
+def piper_command(
+    python: str, voice_dir: str, voice: str, volume: float, wav_path: str, text: str
+) -> list[str]:
     """Return the command that makes Piper write the spoken text to a WAV file."""
     return [
-        python, '-m', 'piper', '--data-dir', voice_dir,
-        '-m', voice, '-f', wav_path, '--', text,
+        python, '-m', 'piper', '--data-dir', voice_dir, '-m', voice,
+        '--volume', str(volume), '-f', wav_path, '--', text,
     ]
 
 
