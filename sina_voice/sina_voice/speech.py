@@ -5,10 +5,18 @@ import re
 # Piper reads "Obi" as "oh-bye"; "Obie" comes out as "oh-bee".
 SAY_AS = {'Obi': 'Obie'}
 
+# Text that contains this mark makes Obi play his laugh sound before he speaks.
+LAUGH = '[laugh]'
+
 
 def clean_text(text: str) -> str:
     """Return the text on one line, without extra spaces."""
     return ' '.join(text.split())
+
+
+def split_laugh(text: str) -> tuple[bool, str]:
+    """Return whether the text asks for a laugh, and the text without the laugh mark."""
+    return LAUGH in text, clean_text(text.replace(LAUGH, ' '))
 
 
 def fix_pronunciation(text: str) -> str:

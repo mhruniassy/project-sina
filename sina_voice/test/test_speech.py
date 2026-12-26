@@ -1,4 +1,5 @@
 from sina_voice.speech import clean_text, fix_pronunciation, piper_command, play_command
+from sina_voice.speech import split_laugh
 
 
 def test_clean_text_puts_everything_on_one_line():
@@ -37,3 +38,15 @@ def test_play_command_uses_the_chosen_speaker():
     assert play_command('plughw:CARD=HDA,DEV=3', '/tmp/a.wav') == [
         'aplay', '-q', '-D', 'plughw:CARD=HDA,DEV=3', '/tmp/a.wav',
     ]
+
+
+def test_laugh_mark_is_taken_out_of_the_words():
+    assert split_laugh('[laugh] That is a good one!') == (True, 'That is a good one!')
+
+
+def test_text_without_the_mark_does_not_laugh():
+    assert split_laugh('It is 10:05 PM.') == (False, 'It is 10:05 PM.')
+
+
+def test_a_laugh_can_come_without_any_words():
+    assert split_laugh('[laugh]') == (True, '')

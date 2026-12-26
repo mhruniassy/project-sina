@@ -20,6 +20,11 @@ Obi's voice and ears.
 1. **Piper** turns the text into a WAV file.
 2. **aplay** plays that file on the speaker.
 
+If the text contains the mark `[laugh]`, Obi first plays his laugh sound
+(`sounds/laugh.wav`), then says the rest. The laugh is two quick high notes in Obi's
+own Piper voice, a pause, and a breath made from shaped noise. To change it, replace
+that file with any short WAV.
+
 **Listening.** The listen node:
 
 1. Runs **arecord**, which streams sound from the mic.
@@ -28,6 +33,8 @@ Obi's voice and ears.
 4. Keeps the sentence only if it starts with the wake phrase "Hey Obi" (also "Hello Obi",
    "Hi Obi", "Okay Obi"). After a bare "Hey Obi", the next sentence within 8 seconds is
    kept too.
+5. Stays awake for 10 seconds after Obi finishes talking, so a follow-up does not need
+   the wake phrase. "Thank you", "That's all", "Goodbye" or "Stop" ends the conversation.
 
 The speech model does not know the name "Obi" and writes it in many ways ("Hey O B",
 "A or B", ...). `wake.py` holds the pattern that accepts them; its tests use the
@@ -82,6 +89,7 @@ ros2 topic echo /sina/heard
 | listen | `mic` | `plughw:CARD=U0x46d0x81b,DEV=0` (the webcam, until the mic ring arrives) |
 | listen | `quiet_s` | `0.6` (seconds of silence that end a sentence) |
 | listen | `longest_s` | `10.0` (longest sentence, in seconds, before it is cut) |
+| listen | `follow_up_s` | `10.0` (seconds Obi stays awake after he finishes talking; `0.0` turns follow-ups off) |
 | listen | `show_ignored` | `false` (set to `true` to also log sentences not said to Obi, for testing) |
 | listen | `threads` | `4` (processor cores the speech model may use) |
 | listen | `model_dir` | `/workspaces/isaac_ros-dev/tools/stt-models/sherpa-onnx-nemo-parakeet-tdt-0.6b-v2-int8` |

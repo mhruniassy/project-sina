@@ -1,0 +1,7 @@
+<?xml version="1.0"?>
+<!-- Start all of Obi's nodes: voice, ears and answers. -->
+<launch>
+  <node pkg="sina_voice" exec="speak_node" output="screen"/>
+  <node pkg="sina_voice" exec="listen_node" output="screen"/>
+  <node pkg="sina_brain" exec="answer_node" output="screen"/>
+</launch>

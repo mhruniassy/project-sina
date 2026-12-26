@@ -16,3 +16,15 @@ def command_after_wake(text: str) -> str | None:
     if match is None:
         return None
     return text[match.end():]
+
+
+# Saying one of these on its own ends the conversation, so Obi stops listening for follow-ups.
+GOODBYE = re.compile(
+    r'^\W*(ok(ay)?\W+)?'
+    r"(thanks?( you)?|that'?s all|that is all|never ?mind|good ?bye|bye|stop)\W*$",
+    re.IGNORECASE)
+
+
+def ends_conversation(text: str) -> bool:
+    """Return True if the sentence only says thanks, goodbye or stop."""
+    return GOODBYE.match(text) is not None
