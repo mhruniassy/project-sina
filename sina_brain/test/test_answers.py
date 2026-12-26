@@ -1,7 +1,9 @@
 from datetime import datetime
+from urllib.error import HTTPError, URLError
 
 from sina_brain.answers import local_answer, PERSONALITY, remember, request_body
 from sina_brain.answers import text_from_response
+from sina_brain.cloud import worth_retrying
 
 NOW = datetime(2026, 12, 23, 22, 5)
 
@@ -53,3 +55,17 @@ def test_only_the_recent_conversation_is_remembered():
     assert len(history) == 6
     assert history[0] == {'role': 'user', 'content': 'question 2'}
     assert history[-1] == {'role': 'assistant', 'content': 'answer 4'}
+
+
+def test_a_lost_connection_is_worth_retrying():
+    assert worth_retrying(URLError('Network is unreachable'))
+    assert worth_retrying(TimeoutError('timed out'))
+
+
+def test_a_cloud_service_fault_is_worth_retrying():
+    assert worth_retrying(HTTPError('url', 503, 'Service Unavailable', {}, None))
+
+
+def test_a_rejected_request_is_not_retried():
+    assert not worth_retrying(HTTPError('url', 401, 'Unauthorized', {}, None))
+    assert not worth_retrying(HTTPError('url', 429, 'Too Many Requests', {}, None))

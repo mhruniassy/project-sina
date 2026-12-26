@@ -12,6 +12,11 @@ answer, and sends it to `/sina/say`.
 3. **While waiting.** If the cloud has not answered after 2.5 seconds, Obi says
    "Let me think." After 6 more seconds he says "I will find the answer and get back
    to you.", and gives the answer when it arrives.
+4. **When the connection is lost.** Obi says "My connection was interrupted. I am
+   trying to reconnect, and I will get back to you." He then asks again every
+   10 seconds. When the connection is back he repeats the question and answers it.
+   After 2 minutes without a connection he says so once and stops. Only the latest
+   unanswered question is kept. Local answers keep working the whole time.
 
 ## Jokes
 

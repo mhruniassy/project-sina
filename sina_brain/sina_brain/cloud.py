@@ -14,3 +14,9 @@ def ask_openai(key: str, body: dict, timeout_s: float = 30.0) -> dict:
     )
     with urllib.request.urlopen(request, timeout=timeout_s) as reply:
         return json.load(reply)
+
+
+def worth_retrying(error: OSError) -> bool:
+    """Return True if the failure was the connection or the service, not our own request."""
+    status = getattr(error, 'code', None)  # the HTTP status, when the service did answer
+    return status is None or status >= 500
