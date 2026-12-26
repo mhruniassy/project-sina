@@ -8,3 +8,6 @@ RUN apt-get update && apt-get install -y alsa-utils python3-pip && rm -rf /var/l
 
 # Speech recognition library, used by the listen node
 RUN python3 -m pip install --break-system-packages sherpa-onnx==2.0.4
+
+# OpenCV without the desktop window parts, used by the face node
+RUN python3 -m pip install --break-system-packages --only-binary :all: opencv-python-headless==4.11.0.86
